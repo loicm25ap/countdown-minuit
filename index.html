@@ -39,6 +39,15 @@
             margin-top: 10px;
             color: #ccc;
         }
+        button {
+            margin-top: 20px;
+            padding: 10px 20px;
+            font-size: 1.2em;
+            background: #ffd700;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+        }
     </style>
 </head>
 <body>
@@ -47,31 +56,78 @@
         <div id="countdown">--:--:--</div>
         <div class="label">Heures : Minutes : Secondes</div>
         <p>Bonne année 2027 Monsieur !</p>
+        <button onclick="enableSpeech()">Activer le son</button>
     </div>
     <script>
+        let speechEnabled = false;
+        let lastAnnounced = -1;
+
+        function enableSpeech() {
+            speechEnabled = true;
+            // Déclenche une synthèse vide pour débloquer le navigateur
+            const utter = new SpeechSynthesisUtterance('');
+            speechSynthesis.speak(utter);
+            document.querySelector('button').style.display = 'none';
+            alert('Son activé. Le décompte vocal commencera à 30 secondes.');
+        }
+
+        function speak(text) {
+            if (!speechEnabled) return;
+            const utter = new SpeechSynthesisUtterance(text);
+            utter.lang = 'fr-FR';
+            utter.rate = 0.9;
+            utter.pitch = 1;
+            speechSynthesis.cancel(); // évite les chevauchements
+            speechSynthesis.speak(utter);
+        }
+
         function updateCountdown() {
             const now = new Date();
             const midnight = new Date();
-            midnight.setHours(24, 0, 0, 0); // Minuit aujourd'hui / demain
-            // Si on est déjà après minuit, on prend le prochain
+            midnight.setHours(24, 0, 0, 0);
             if (now > midnight) {
                 midnight.setDate(midnight.getDate() + 1);
             }
             const diff = midnight - now;
+            const totalSeconds = Math.floor(diff / 1000);
+
             if (diff <= 0) {
                 document.getElementById('countdown').innerHTML = '00:00:00';
                 document.querySelector('h1').innerHTML = 'Bonne année 2027 !';
+                if (lastAnnounced !== 0) {
+                    speak('Bonne année !');
+                    lastAnnounced = 0;
+                }
                 return;
             }
-            const hours = Math.floor(diff / (1000 * 60 * 60));
-            const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-            const seconds = Math.floor((diff % (1000 * 60)) / 1000);
-            document.getElementById('countdown').innerHTML = 
+
+            const hours = Math.floor(totalSeconds / 3600);
+            const minutes = Math.floor((totalSeconds % 3600) / 60);
+            const seconds = totalSeconds % 60;
+
+            document.getElementById('countdown').innerHTML =
                 String(hours).padStart(2, '0') + ':' +
                 String(minutes).padStart(2, '0') + ':' +
                 String(seconds).padStart(2, '0');
+
+            // Annonces vocales
+            if (speechEnabled && totalSeconds !== lastAnnounced) {
+                if (totalSeconds === 30) {
+                    speak('30 secondes avant minuit');
+                } else if (totalSeconds === 20) {
+                    speak('20 secondes avant minuit');
+                } else if (totalSeconds === 15) {
+                    speak('15');
+                } else if (totalSeconds === 10) {
+                    speak('10');
+                } else if (totalSeconds <= 9 && totalSeconds >= 1) {
+                    speak(String(totalSeconds));
+                }
+                lastAnnounced = totalSeconds;
+            }
         }
-        setInterval(updateCountdown, 1000);
+
+        setInterval(updateCountdown, 200);
         updateCountdown();
     </script>
 </body>
