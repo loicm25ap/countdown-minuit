@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Décompte avant minuit</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: #0a0a0a;
+            color: #fff;
+            font-family: 'Arial', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            text-align: center;
+        }
+        .container {
+            background: rgba(0,0,0,0.7);
+            padding: 40px;
+            border-radius: 20px;
+            border: 2px solid #ffd700;
+        }
+        h1 {
+            font-size: 3em;
+            margin: 0 0 20px 0;
+            color: #ffd700;
+        }
+        #countdown {
+            font-size: 5em;
+            font-weight: bold;
+            letter-spacing: 5px;
+            color: #ff4500;
+        }
+        .label {
+            font-size: 1.2em;
+            margin-top: 10px;
+            color: #ccc;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Décompte avant minuit</h1>
+        <div id="countdown">--:--:--</div>
+        <div class="label">Heures : Minutes : Secondes</div>
+        <p>Bonne année 2027 Monsieur !</p>
+    </div>
+    <script>
+        function updateCountdown() {
+            const now = new Date();
+            const midnight = new Date();
+            midnight.setHours(24, 0, 0, 0); // Minuit aujourd'hui / demain
+            // Si on est déjà après minuit, on prend le prochain
+            if (now > midnight) {
+                midnight.setDate(midnight.getDate() + 1);
+            }
+            const diff = midnight - now;
+            if (diff <= 0) {
+                document.getElementById('countdown').innerHTML = '00:00:00';
+                document.querySelector('h1').innerHTML = 'Bonne année 2027 !';
+                return;
+            }
+            const hours = Math.floor(diff / (1000 * 60 * 60));
+            const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+            document.getElementById('countdown').innerHTML = 
+                String(hours).padStart(2, '0') + ':' +
+                String(minutes).padStart(2, '0') + ':' +
+                String(seconds).padStart(2, '0');
+        }
+        setInterval(updateCountdown, 1000);
+        updateCountdown();
+    </script>
+</body>
+</html>
