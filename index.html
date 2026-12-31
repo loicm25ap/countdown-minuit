@@ -111,8 +111,18 @@
 
             // Annonces vocales
             if (speechEnabled && totalSeconds !== lastAnnounced) {
-                // Minutes
-                if (totalSeconds === 300) { // 5 minutes
+                // Minutes + 30 secondes
+                if (totalSeconds === 330) { // 5 min 30
+                    speak('cinq minutes trente secondes avant minuit');
+                } else if (totalSeconds === 210) { // 3 min 30
+                    speak('trois minutes trente secondes avant minuit');
+                } else if (totalSeconds === 150) { // 2 min 30
+                    speak('deux minutes trente secondes avant minuit');
+                } else if (totalSeconds === 90) { // 1 min 30
+                    speak('une minute trente secondes avant minuit');
+                }
+                // Minutes pleines
+                else if (totalSeconds === 300) { // 5 minutes
                     speak('cinq minutes avant minuit');
                 } else if (totalSeconds === 180) { // 3 minutes
                     speak('trois minutes avant minuit');
